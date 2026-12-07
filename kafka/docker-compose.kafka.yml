@@ -50,6 +50,24 @@ services:
       # "kafka:29092" cuando se levanta con -f docker-compose.yml -f kafka/...
       - smartlogix-net
 
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: smartlogix-kafka-ui
+    restart: unless-stopped
+    ports:
+      # Solo accesible desde localhost (en la VM usar tunel SSH: ssh -L 8089:127.0.0.1:8089 azureuser@20.121.31.149)
+      - "127.0.0.1:8089:8080"
+    environment:
+      JAVA_OPTS: "-Xmx256m"
+      DYNAMIC_CONFIG_ENABLED: "true"
+      KAFKA_CLUSTERS_0_NAME: smartlogix-kraft
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks:
+      - smartlogix-net
+
 volumes:
   kafka-data:
 
